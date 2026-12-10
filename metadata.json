@@ -1,0 +1,8 @@
+{
+  "name": "FutebolJersey",
+  "description": "Toko jersey sepak bola online modern dengan katalog lengkap, keranjang belanja, pelacakan pesanan, dan dashboard admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

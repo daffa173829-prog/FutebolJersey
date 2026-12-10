@@ -1,0 +1,282 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'dafa718293@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // 3. Entity Validation Blueprints (Synchronized with firebase-blueprint.json)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'namaLengkap', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'namaLengkap', 'email', 'nomorTelepon',
+          'alamat', 'kota', 'kodePos', 'role', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.namaLengkap is string && data.namaLengkap.size() >= 2 && data.namaLengkap.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && (!('nomorTelepon' in data) || (data.nomorTelepon is string && data.nomorTelepon.size() <= 32))
+        && (!('alamat' in data) || (data.alamat is string && data.alamat.size() <= 500))
+        && (!('kota' in data) || (data.kota is string && data.kota.size() <= 100))
+        && (!('kodePos' in data) || (data.kodePos is string && data.kodePos.size() <= 16))
+        && data.role in ['user', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidJersey(data, jerseyId) {
+      return data.keys().hasAll([
+          'id', 'namaJersey', 'klub', 'musim', 'kategori',
+          'ukuranTersedia', 'harga', 'stok', 'gambarUrl',
+          'deskripsi', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'namaJersey', 'klub', 'musim', 'kategori',
+          'ukuranTersedia', 'harga', 'stok', 'gambarUrl',
+          'deskripsi', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == jerseyId
+        && data.namaJersey is string && data.namaJersey.size() >= 3 && data.namaJersey.size() <= 140
+        && data.klub is string && data.klub.size() >= 2 && data.klub.size() <= 100
+        && data.musim is string && data.musim.size() >= 4 && data.musim.size() <= 20
+        && data.kategori in ['Home', 'Away', 'Third']
+        && data.ukuranTersedia is list
+        && data.ukuranTersedia.size() >= 1 && data.ukuranTersedia.size() <= 5
+        && data.ukuranTersedia.hasOnly(['S', 'M', 'L', 'XL', 'XXL'])
+        && data.harga is number && data.harga > 0 && data.harga <= 50000000
+        && data.stok is number && data.stok >= 0 && data.stok <= 100000
+        && data.gambarUrl is string && data.gambarUrl.size() >= 1 && data.gambarUrl.size() <= 2048
+        && data.deskripsi is string && data.deskripsi.size() >= 10 && data.deskripsi.size() <= 2000
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data, orderId) {
+      return data.keys().hasAll([
+          'orderId', 'userId', 'namaPenerima', 'emailPemesan',
+          'nomorTelepon', 'alamatPengiriman', 'kota', 'kodePos',
+          'status', 'totalItem', 'totalHarga', 'ringkasanItem',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'userId', 'namaPenerima', 'emailPemesan',
+          'nomorTelepon', 'alamatPengiriman', 'kota', 'kodePos',
+          'catatan', 'status', 'totalItem', 'totalHarga',
+          'ringkasanItem', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.orderId)
+        && data.orderId == orderId
+        && isValidId(data.userId)
+        && data.namaPenerima is string && data.namaPenerima.size() >= 2 && data.namaPenerima.size() <= 120
+        && data.emailPemesan is string && data.emailPemesan.size() >= 3 && data.emailPemesan.size() <= 180
+        && data.nomorTelepon is string && data.nomorTelepon.size() >= 6 && data.nomorTelepon.size() <= 32
+        && data.alamatPengiriman is string && data.alamatPengiriman.size() >= 5 && data.alamatPengiriman.size() <= 500
+        && data.kota is string && data.kota.size() >= 2 && data.kota.size() <= 100
+        && data.kodePos is string && data.kodePos.size() >= 3 && data.kodePos.size() <= 16
+        && (!('catatan' in data) || (data.catatan is string && data.catatan.size() <= 400))
+        && data.status in ['Pending', 'Processing', 'Shipped', 'Completed', 'Cancelled']
+        && data.totalItem is number && data.totalItem >= 1 && data.totalItem <= 100
+        && data.totalHarga is number && data.totalHarga > 0 && data.totalHarga <= 500000000
+        && data.ringkasanItem is string && data.ringkasanItem.size() >= 1 && data.ringkasanItem.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderDetail(data, orderId, detailId) {
+      return data.keys().hasAll([
+          'detailId', 'orderId', 'userId', 'jerseyId',
+          'namaJersey', 'klub', 'kategori', 'ukuran',
+          'jumlah', 'hargaSatuan', 'subtotal', 'gambarUrl', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'detailId', 'orderId', 'userId', 'jerseyId',
+          'namaJersey', 'klub', 'kategori', 'ukuran',
+          'jumlah', 'hargaSatuan', 'subtotal', 'gambarUrl', 'createdAt'
+        ])
+        && isValidId(data.detailId) && data.detailId == detailId
+        && isValidId(data.orderId) && data.orderId == orderId
+        && isValidId(data.userId)
+        && isValidId(data.jerseyId)
+        && data.namaJersey is string && data.namaJersey.size() >= 1 && data.namaJersey.size() <= 140
+        && data.klub is string && data.klub.size() >= 1 && data.klub.size() <= 100
+        && data.kategori in ['Home', 'Away', 'Third']
+        && data.ukuran in ['S', 'M', 'L', 'XL', 'XXL']
+        && data.jumlah is number && data.jumlah >= 1 && data.jumlah <= 99
+        && data.hargaSatuan is number && data.hargaSatuan > 0 && data.hargaSatuan <= 50000000
+        && data.subtotal is number && data.subtotal > 0 && data.subtotal <= 500000000
+        && data.gambarUrl is string && data.gambarUrl.size() >= 1 && data.gambarUrl.size() <= 2048
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().role == 'user' || isAdmin());
+
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'namaLengkap', 'nomorTelepon', 'alamat', 'kota', 'kodePos', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && isValidId(userId)
+        && isValidAdminRecord(incoming(), userId)
+        && incoming().grantedAt == request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /jerseys/{jerseyId} {
+      allow get: if isValidId(jerseyId);
+      allow list: if resource.data.harga > 0;
+
+      allow create: if isAdmin()
+        && isValidId(jerseyId)
+        && isValidJersey(incoming(), jerseyId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(jerseyId)
+        && isValidJersey(incoming(), jerseyId)
+        && incoming().id == existing().id
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(jerseyId);
+    }
+
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().userId == request.auth.uid
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isValidId(orderId)
+        && isValidOrder(incoming(), orderId)
+        && incoming().orderId == existing().orderId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          (
+            existing().userId == request.auth.uid
+            && existing().status == 'Pending'
+            && incoming().status == 'Cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(orderId);
+
+      match /orderDetails/{detailId} {
+        allow get: if isSignedIn()
+          && isValidId(orderId)
+          && isValidId(detailId)
+          && (
+            get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid
+            || isAdmin()
+          );
+
+        allow list: if isSignedIn()
+          && isValidId(orderId)
+          && (
+            get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid
+            || isAdmin()
+          );
+
+        allow create: if isSignedIn()
+          && isValidId(orderId)
+          && isValidId(detailId)
+          && isValidOrderDetail(incoming(), orderId, detailId)
+          && incoming().userId == request.auth.uid
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/orders/$(orderId))
+          && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid;
+
+        allow update, delete: if isAdmin() && isValidId(orderId) && isValidId(detailId);
+      }
+    }
+  }
+}

@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna dan informasi pengiriman pelanggan FutebolJersey.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namaLengkap": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "nomorTelepon": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "alamat": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "kota": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "kodePos": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "namaLengkap", "email", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Dokumen penanda hak akses administrator yang tepercaya.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "Jersey": {
+      "title": "Jersey",
+      "description": "Produk jersey sepak bola pada katalog FutebolJersey.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namaJersey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "klub": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "musim": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "kategori": {
+          "type": "string",
+          "enum": ["Home", "Away", "Third"]
+        },
+        "ukuranTersedia": {
+          "type": "array"
+        },
+        "harga": {
+          "type": "number"
+        },
+        "stok": {
+          "type": "number"
+        },
+        "gambarUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "deskripsi": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "namaJersey",
+        "klub",
+        "musim",
+        "kategori",
+        "ukuranTersedia",
+        "harga",
+        "stok",
+        "gambarUrl",
+        "deskripsi",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Header pesanan pelanggan termasuk status dan alamat pengiriman.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namaPenerima": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "emailPemesan": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "nomorTelepon": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "alamatPengiriman": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "kota": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "kodePos": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 16
+        },
+        "catatan": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Processing", "Shipped", "Completed", "Cancelled"]
+        },
+        "totalItem": {
+          "type": "number"
+        },
+        "totalHarga": {
+          "type": "number"
+        },
+        "ringkasanItem": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "namaPenerima",
+        "emailPemesan",
+        "nomorTelepon",
+        "alamatPengiriman",
+        "kota",
+        "kodePos",
+        "status",
+        "totalItem",
+        "totalHarga",
+        "ringkasanItem",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderDetail": {
+      "title": "OrderDetail",
+      "description": "Rincian item jersey per pesanan di dalam subkoleksi orderDetails.",
+      "type": "object",
+      "properties": {
+        "detailId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "jerseyId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "namaJersey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "klub": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "kategori": {
+          "type": "string",
+          "enum": ["Home", "Away", "Third"]
+        },
+        "ukuran": {
+          "type": "string",
+          "enum": ["S", "M", "L", "XL", "XXL"]
+        },
+        "jumlah": {
+          "type": "number"
+        },
+        "hargaSatuan": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "gambarUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "detailId",
+        "orderId",
+        "userId",
+        "jerseyId",
+        "namaJersey",
+        "klub",
+        "kategori",
+        "ukuran",
+        "jumlah",
+        "hargaSatuan",
+        "subtotal",
+        "gambarUrl",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Profil pengguna yang berisi PII dan dibatasi hanya untuk pemilik akun atau Admin."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Daftar UID administrator terverifikasi."
+    },
+    "/jerseys/{jerseyId}": {
+      "schema": {
+        "$ref": "#/entities/Jersey"
+      },
+      "description": "Katalog jersey sepak bola publik; hanya Admin yang dapat membuat, mengubah, dan menghapus."
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Pesanan pelanggan; dapat dibaca dan dibuat oleh pemilik pesanan serta dikelola oleh Admin."
+    },
+    "/orders/{orderId}/orderDetails/{detailId}": {
+      "schema": {
+        "$ref": "#/entities/OrderDetail"
+      },
+      "description": "Subkoleksi rincian item untuk setiap pesanan."
+    }
+  }
+}
